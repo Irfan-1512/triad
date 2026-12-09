@@ -1,4 +1,3 @@
-<!-- index.html -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -12,141 +11,12 @@
 <meta property="og:description" content="Mastermind plans, Workhorse builds, Devil's Advocate rejects mistakes. Watch the loop live.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23090B10'/%3E%3Cpath d='M21.5 16.5L26.8 27.5L32 18.8L37.2 27.5L42.5 16.5H36.8L32 24.2L27.2 16.5H21.5Z' fill='%23F5B731'/%3E%3Cpath d='M20.5 47.5L25.8 35.5L32 44.2L38.2 35.5L43.5 47.5H37.6L32 39.2L26.4 47.5H20.5Z' fill='%2338BDF8'/%3E%3Cpath d='M15.5 21C13.8 27.5 13.8 36.5 15.5 43L18.8 41.2C17.6 35.8 17.6 28.2 18.8 22.8L15.5 21Z' fill='%23F43F5E'/%3E%3Cpath d='M48.5 21C50.2 27.5 50.2 36.5 48.5 43L45.2 41.2C46.4 35.8 46.4 28.2 45.2 22.8L48.5 21Z' fill='%23F43F5E'/%3E%3Cpolygon points='32,29.5 34.2,31.7 32,33.9 29.8,31.7' fill='%23F8FAFC'/%3E%3C/svg%3E">
-<style>
-  :root{--bg:#0b0d12;--fg:#f4f5f7;--mut:#b4bac6;--acc:#f5b731;--gold:#f5b731;--blue:#38bdf8;--pink:#f43f5e;--err:#ff8a8a;--edge:rgba(255,255,255,.2);color-scheme:dark}
-  *{box-sizing:border-box}
-  [hidden]{display:none!important}
-  body{margin:0;font:16px/1.6 system-ui,sans-serif;background:var(--bg);color:var(--fg);overscroll-behavior-y:contain}
-  body::before{content:"";position:fixed;inset:0;z-index:-1;background:
-    radial-gradient(40vmax 40vmax at 12% 8%,rgba(245,183,49,.3),transparent 60%),
-    radial-gradient(45vmax 45vmax at 92% 32%,rgba(56,189,248,.3),transparent 60%),
-    radial-gradient(42vmax 42vmax at 28% 96%,rgba(244,63,94,.26),transparent 60%)}
-  [tabindex="-1"]:focus{outline:none}
-  a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-
-  header,.card,input:not([type=checkbox]),select,#snd,.idea{
-    background:linear-gradient(135deg,rgba(255,255,255,.15),rgba(255,255,255,.05));
-    -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
-    border:1px solid var(--edge);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 8px 30px rgba(0,0,0,.35)}
-
-  header{position:sticky;top:10px;z-index:5;width:calc(100% - 24px);max-width:65ch;margin:10px auto 0;padding:8px 14px;border-radius:999px;display:flex;align-items:center;gap:8px}
-  .brand{font-weight:800;color:var(--fg);text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:8px}
-  nav a{color:var(--mut);text-decoration:none;padding:6px 12px;border-radius:999px}
-  nav a[aria-current="page"]{color:#111;background:var(--acc)}
-  #snd{color:var(--mut);border-radius:999px;padding:4px 12px;font:inherit;cursor:pointer;box-shadow:none}
-  main{max-width:65ch;margin:0 auto;padding:16px 16px 110px}
-
-  .reveal{overflow:hidden;margin:.5em 0 .2em}
-  .reveal h1{margin:0;font-size:2.2rem;line-height:1.2;transform:translateY(110%);animation:up .9s cubic-bezier(.2,.7,.2,1) forwards;animation-play-state:paused}
-  .lead{color:var(--mut);margin:0 0 24px;opacity:0;animation:fade .8s ease .5s forwards;animation-play-state:paused}
-  body.ready .reveal h1,body.ready .lead{animation-play-state:running}
-  @keyframes up{to{transform:none}} @keyframes fade{to{opacity:1}}
-  h2{font-size:1.2rem;margin:28px 0 12px}
-
-  .stack{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-  .card{border-radius:18px;padding:16px;margin:0}
-  .jelly{will-change:transform;transform-origin:center}
-  .stack b{display:block}
-  .idea{display:block;width:100%;text-align:left;color:var(--fg);font:inherit;cursor:pointer;border-radius:18px;padding:16px}
-  .note{color:var(--mut);font-size:.9rem;margin-top:32px}
-
-  label{display:block;margin:14px 0 6px;font-weight:600}
-  input:not([type=checkbox]),select{width:100%;padding:12px;border-radius:14px;color:var(--fg);font:inherit}
-  option{background:#1c2029}
-  .f-err{color:var(--err);font-size:.9rem;min-height:1.3em;margin:4px 0 0}
-  label.chk{display:flex;gap:10px;align-items:center;font-weight:500;margin-top:18px}
-  label.chk input{width:20px;height:20px;accent-color:var(--pink)}
-  #hint{color:var(--mut);font-size:.9rem;min-height:1.4em;margin-top:10px}
-  #out{transform-origin:top;transition:transform .25s}
-  .err{color:var(--err)}
-
-  #go{position:fixed;left:16px;right:16px;bottom:16px;max-width:65ch;margin:0 auto;padding:14px;border-radius:16px;color:#111;font:700 1rem system-ui;cursor:pointer;
-    --mx:30%;--my:0%;
-    background:radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.55),rgba(255,255,255,0) 50%),linear-gradient(135deg,rgba(250,204,90,.96),rgba(245,183,49,.82));
-    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
-    border:1px solid rgba(255,255,255,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 10px 30px rgba(0,0,0,.4)}
-  #go:disabled{opacity:.55;cursor:not-allowed}
-
-  .ring{width:28px;height:28px;margin:20px auto 0;border:3px solid rgba(255,255,255,.2);border-top-color:var(--acc);border-radius:50%;opacity:0}
-  .ring.spin{opacity:1;animation:spin .8s linear infinite}
-  @keyframes spin{to{transform:rotate(360deg)}}
-  .bar{height:4px;background:rgba(255,255,255,.2);border-radius:2px;overflow:hidden;margin-top:12px}
-  .bar i{display:block;height:100%;width:40%;background:var(--acc);animation:slide 1s infinite linear}
-  @keyframes slide{from{margin-left:-40%}to{margin-left:100%}}
-
-  #loader{position:fixed;inset:0;z-index:10;background:var(--bg);display:grid;place-content:center;justify-items:center;gap:16px;transition:opacity .5s}
-  #loader.done{opacity:0;pointer-events:none}
-  #loader path{fill:none;stroke:var(--acc);stroke-width:6;stroke-linecap:round;stroke-dasharray:200;stroke-dashoffset:200;animation:draw 1.2s ease forwards}
-  #loader .bar{width:120px}
-  @keyframes draw{to{stroke-dashoffset:0}}
-
-  /* agents */
-  .agent{border-left:4px solid var(--c)}
-  .ah{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-  .ah strong{color:var(--c)}
-  .st{margin-left:auto;padding:2px 10px;border-radius:999px;background:rgba(255,255,255,.12);font-size:.85rem}
-  .rd{color:var(--mut);font-size:.85rem}
-  .agent[data-s=working] .st{background:var(--c);color:#111}
-  .agent[data-s=working]{box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.5),0 0 28px var(--g),0 10px 32px rgba(0,0,0,.4)}
-  .agent[data-s=back] .st{background:var(--pink);color:#111}
-  .agent[data-s=failed] .st{background:var(--err);color:#111}
-  .agent .bar i{background:var(--c)}
-  .role{margin:4px 0 0;color:var(--mut);font-size:.9rem}
-  .iss{margin:10px 0 0;padding-left:18px;font-size:.9rem}
-  .iss .h{list-style:none;margin-left:-18px;color:var(--pink);font-weight:700}
-  .em{color:var(--err);font-size:.9rem;margin:8px 0 0}
-  .retry{margin-top:8px;padding:8px 16px;border-radius:12px;border:0;background:var(--err);color:#111;font:700 .9rem system-ui;cursor:pointer}
-
-  /* results */
-  .tabs{display:flex;gap:8px;margin-bottom:14px}
-  .tabs button{flex:1;padding:8px;border-radius:12px;border:1px solid var(--edge);background:transparent;color:var(--mut);font:inherit;cursor:pointer}
-  .tabs button[aria-selected=true]{background:var(--acc);color:#111;font-weight:700}
-  .tl{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--blue)}
-  .tl li{margin:0 0 12px;padding-left:6px}
-  .tl time{color:var(--blue);font-weight:700;display:block}
-  .tl small,.mut{color:var(--mut)}
-  .sb{display:flex;height:22px;border-radius:11px;overflow:hidden;margin-bottom:14px}
-  .tw{overflow-x:auto}
-  table{width:100%;border-collapse:collapse;font-size:.9rem}
-  th,td{text-align:left;padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.12);vertical-align:top}
-  .sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
-  .ck{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px;font-weight:400}
-  .ck input{width:20px;height:20px;margin-top:3px;accent-color:var(--blue);flex:none}
-  .ck input:checked+span{text-decoration:line-through;opacity:.6}
-  .notes{border-left:4px solid var(--pink);padding-left:12px;margin-bottom:14px}
-  .row{display:flex;gap:8px;margin-top:14px}
-  .row button{padding:8px 16px;border-radius:12px;border:1px solid var(--edge);background:transparent;color:var(--fg);font:inherit;cursor:pointer}
-  details{margin-top:16px}
-  summary{cursor:pointer;font-weight:600}
-  #log{list-style:none;margin:10px 0 0;padding:0;font:.8rem/1.5 ui-monospace,monospace}
-  #log li{margin-bottom:6px}
-  .l-mastermind{color:var(--gold)}.l-workhorse{color:var(--blue)}.l-advocate{color:var(--pink)}
-
-  @media (prefers-reduced-motion:reduce){
-    .reveal h1{transform:none;animation:none}.lead{opacity:1;animation:none}
-    .bar i{animation:none;width:100%}.ring.spin{animation:none}#out{transition:none}#loader path{animation:none;stroke-dashoffset:0}}
-</style>
+<link rel="stylesheet" href="style.css">
 <noscript><style>.reveal h1{transform:none;animation:none}.lead{opacity:1;animation:none}#loader{display:none}</style></noscript>
-<style>
-/* liquid glass */
-header,.card,input:not([type=checkbox]),select,#snd,.idea{
-  --mx:30%;--my:0%;
-  background:
-    radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.34),rgba(255,255,255,0) 42%),
-    linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.04));
-  -webkit-backdrop-filter:blur(16px) saturate(190%) brightness(1.1);
-  backdrop-filter:blur(16px) saturate(190%) brightness(1.1);
-  border:1px solid rgba(255,255,255,.16);
-  box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.5),inset -1px -1px 0 rgba(255,255,255,.14),inset 0 0 24px rgba(255,255,255,.07),0 10px 32px rgba(0,0,0,.4)}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  header,.card,input,select,#snd,.idea{background:#1c2029}}
-@media (prefers-reduced-transparency:reduce){
-  header,.card,input,select,#snd,.idea{background:#1c2029;-webkit-backdrop-filter:none;backdrop-filter:none}}
-</style>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
 <div id="loader" role="status" aria-label="Loading">
   <svg width="80" height="80" viewBox="0 0 100 100" aria-hidden="true"><path d="M62 18C30 8 20 40 50 50S80 82 38 92"/></svg>
   <div class="bar"><i></i></div>
@@ -154,21 +24,35 @@ header,.card,input:not([type=checkbox]),select,#snd,.idea{
 <div id="live" class="sr" role="status" aria-live="polite"></div>
 
 <header>
-<a class="brand" href="#home"><svg width="28" height="28" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#090B10"/><rect x="0.5" y="0.5" width="63" height="63" rx="13.5" stroke="#FFFFFF" stroke-opacity="0.14"/><path d="M21.5 16.5L26.8 27.5L32 18.8L37.2 27.5L42.5 16.5H36.8L32 24.2L27.2 16.5H21.5Z" fill="#F5B731"/><path d="M20.5 47.5L25.8 35.5L32 44.2L38.2 35.5L43.5 47.5H37.6L32 39.2L26.4 47.5H20.5Z" fill="#38BDF8"/><path d="M15.5 21C13.8 27.5 13.8 36.5 15.5 43L18.8 41.2C17.6 35.8 17.6 28.2 18.8 22.8L15.5 21Z" fill="#F43F5E"/><path d="M48.5 21C50.2 27.5 50.2 36.5 48.5 43L45.2 41.2C46.4 35.8 46.4 28.2 45.2 22.8L48.5 21Z" fill="#F43F5E"/><polygon points="32,29.5 34.2,31.7 32,33.9 29.8,31.7" fill="#F8FAFC"/></svg>Triad</a>
-  <nav aria-label="Main"><a href="#home" id="n-home">Home</a><a href="#app" id="n-app">Plan</a></nav>
-  <button id="snd" aria-pressed="true">Sound on</button>
+  <a class="brand" href="#home">
+    <svg width="28" height="28" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <rect width="64" height="64" rx="14" fill="#090B10"/>
+      <rect x="0.5" y="0.5" width="63" height="63" rx="13.5" stroke="#FFFFFF" stroke-opacity="0.14"/>
+      <path d="M21.5 16.5L26.8 27.5L32 18.8L37.2 27.5L42.5 16.5H36.8L32 24.2L27.2 16.5H21.5Z" fill="#F5B731"/>
+      <path d="M20.5 47.5L25.8 35.5L32 44.2L38.2 35.5L43.5 47.5H37.6L32 39.2L26.4 47.5H20.5Z" fill="#38BDF8"/>
+      <path d="M15.5 21C13.8 27.5 13.8 36.5 15.5 43L18.8 41.2C17.6 35.8 17.6 28.2 18.8 22.8L15.5 21Z" fill="#F43F5E"/>
+      <path d="M48.5 21C50.2 27.5 50.2 36.5 48.5 43L45.2 41.2C46.4 35.8 46.4 28.2 45.2 22.8L48.5 21Z" fill="#F43F5E"/>
+      <polygon points="32,29.5 34.2,31.7 32,33.9 29.8,31.7" fill="#F8FAFC"/>
+    </svg>
+    Triad
+  </a>
+  <nav aria-label="Main">
+    <a href="#home" id="n-home">Home</a>
+    <a href="#app" id="n-app">Plan</a>
+  </nav>
+  <button id="snd" type="button" aria-pressed="true">Sound on</button>
 </header>
 
-<main>
+<main id="main-content" tabindex="-1">
   <section id="home" tabindex="-1">
     <div class="reveal"><h1>Three AI agents plan your event</h1></div>
     <p class="lead">Enter event type, date, budget and guests. Watch the agents hand off work and catch each other's mistakes.</p>
 
     <h2>How it works</h2>
     <ol class="stack">
-      <li class="card jelly"><b style="color:var(--gold)">1. Mastermind</b>Splits your event into a schedule, budget and checklist task.</li>
-      <li class="card jelly"><b style="color:var(--blue)">2. Workhorse</b>Builds each part with Indian prices and realistic timings.</li>
-      <li class="card jelly"><b style="color:var(--pink)">3. Devil's Advocate</b>Checks the math and logic, and sends flawed work back.</li>
+      <li class="card jelly"><b class="c-gold">1. Mastermind</b>Splits your event into a schedule, budget and checklist task.</li>
+      <li class="card jelly"><b class="c-blue">2. Workhorse</b>Builds each part with Indian prices and realistic timings.</li>
+      <li class="card jelly"><b class="c-pink">3. Devil's Advocate</b>Checks the math and logic, and sends flawed work back.</li>
     </ol>
 
     <h2>Start with an example</h2>
@@ -180,14 +64,31 @@ header,.card,input:not([type=checkbox]),select,#snd,.idea{
     <h2>Your event</h2>
     <form id="f" novalidate>
       <label for="et">Event type</label>
-      <select id="et"><option>Wedding</option><option>Birthday party</option><option>Corporate meetup</option><option>College fest</option><option>Housewarming</option><option value="Other">Other</option></select>
-      <div id="otherw" hidden><label for="eo">Describe your event</label><input id="eo" maxlength="60" placeholder="Example: Naming ceremony"><p class="f-err" id="e-eo"></p></div>
+      <select id="et">
+        <option>Wedding</option>
+        <option>Birthday party</option>
+        <option>Corporate meetup</option>
+        <option>College fest</option>
+        <option>Housewarming</option>
+        <option value="Other">Other</option>
+      </select>
+      <div id="otherw" hidden>
+        <label for="eo">Describe your event</label>
+        <input id="eo" maxlength="60" placeholder="Example: Naming ceremony" aria-describedby="e-eo">
+        <p class="f-err" id="e-eo"></p>
+      </div>
       <label for="dt">Event date</label>
-      <input id="dt" type="date"><p class="f-err" id="e-dt"></p>
+      <input id="dt" type="date" aria-describedby="e-dt">
+      <p class="f-err" id="e-dt"></p>
+
       <label for="bd">Total budget (₹)</label>
-      <input id="bd" type="number" inputmode="numeric" min="1000" max="10000000" step="1" placeholder="Example: 500000"><p class="f-err" id="e-bd"></p>
+      <input id="bd" type="number" inputmode="numeric" min="1000" max="10000000" step="1" placeholder="Example: 500000" aria-describedby="e-bd">
+      <p class="f-err" id="e-bd"></p>
+
       <label for="gs">Number of guests</label>
-      <input id="gs" type="number" inputmode="numeric" min="1" max="10000" step="1" placeholder="Example: 150"><p class="f-err" id="e-gs"></p>
+      <input id="gs" type="number" inputmode="numeric" min="1" max="10000" step="1" placeholder="Example: 150" aria-describedby="e-gs">
+      <p class="f-err" id="e-gs"></p>
+
       <label class="chk"><input type="checkbox" id="demo"> Show Devil's Advocate in action</label>
       <div id="hint" aria-live="polite"></div>
     </form>
@@ -197,360 +98,52 @@ header,.card,input:not([type=checkbox]),select,#snd,.idea{
     <ol class="stack" aria-label="Agent pipeline">
       <li class="card agent jelly" id="a-mastermind" data-s="waiting" style="--c:var(--gold);--g:rgba(245,183,49,.35)">
         <div class="ah"><strong>Mastermind</strong><span class="rd"></span><span class="st">Waiting</span></div>
-        <p class="role">Splits the event into 3 assignments</p><div class="bar" hidden><i></i></div>
-        <ul class="iss"></ul><p class="em" hidden></p><button class="retry" hidden>Retry</button>
+        <p class="role">Splits the event into 3 assignments</p>
+        <div class="bar" hidden><i></i></div>
+        <ul class="iss"></ul>
+        <p class="em" hidden></p>
+        <button class="retry" type="button" hidden>Retry</button>
       </li>
       <li class="card agent jelly" id="a-workhorse" data-s="waiting" style="--c:var(--blue);--g:rgba(56,189,248,.35)">
         <div class="ah"><strong>Workhorse</strong><span class="rd"></span><span class="st">Waiting</span></div>
-        <p class="role">Builds the schedule, budget and checklist</p><div class="bar" hidden><i></i></div>
-        <ul class="iss"></ul><p class="em" hidden></p><button class="retry" hidden>Retry</button>
+        <p class="role">Builds the schedule, budget and checklist</p>
+        <div class="bar" hidden><i></i></div>
+        <ul class="iss"></ul>
+        <p class="em" hidden></p>
+        <button class="retry" type="button" hidden>Retry</button>
       </li>
       <li class="card agent jelly" id="a-advocate" data-s="waiting" style="--c:var(--pink);--g:rgba(244,63,94,.35)">
         <div class="ah"><strong>Devil's Advocate</strong><span class="rd"></span><span class="st">Waiting</span></div>
-        <p class="role">Audits the work and sends flaws back</p><div class="bar" hidden><i></i></div>
-        <ul class="iss"></ul><p class="em" hidden></p><button class="retry" hidden>Retry</button>
+        <p class="role">Audits the work and sends flaws back</p>
+        <div class="bar" hidden><i></i></div>
+        <ul class="iss"></ul>
+        <p class="em" hidden></p>
+        <button class="retry" type="button" hidden>Retry</button>
       </li>
     </ol>
 
-    <h2>Your plan</h2>
-    <section id="out" class="card">
+    <h2 id="plan-heading" tabindex="-1">Your plan</h2>
+    <section id="out" class="card" aria-busy="false" aria-labelledby="plan-heading">
       <div id="empty"><strong>No plan yet.</strong><br>Fill in the form above and press Plan my event. The schedule, budget and checklist appear here.</div>
       <div id="res" hidden>
         <div id="notes" class="notes" hidden></div>
         <div class="tabs" role="tablist" aria-label="Plan sections">
-          <button role="tab" id="t-schedule" aria-controls="p-schedule" aria-selected="true">Schedule</button>
-          <button role="tab" id="t-budget" aria-controls="p-budget" aria-selected="false">Budget</button>
-          <button role="tab" id="t-checklist" aria-controls="p-checklist" aria-selected="false">Checklist</button>
+          <button type="button" role="tab" id="t-schedule" aria-controls="p-schedule" aria-selected="true">Schedule</button>
+          <button type="button" role="tab" id="t-budget" aria-controls="p-budget" aria-selected="false">Budget</button>
+          <button type="button" role="tab" id="t-checklist" aria-controls="p-checklist" aria-selected="false">Checklist</button>
         </div>
         <div role="tabpanel" id="p-schedule" aria-labelledby="t-schedule"></div>
         <div role="tabpanel" id="p-budget" aria-labelledby="t-budget" hidden></div>
         <div role="tabpanel" id="p-checklist" aria-labelledby="t-checklist" hidden></div>
-        <div class="row"><button id="copy">Copy plan</button></div>
+        <div class="row"><button id="copy" type="button">Copy plan</button></div>
       </div>
     </section>
 
     <details><summary>Agent log (<span id="lc">0</span>)</summary><ol id="log"></ol></details>
   </section>
 </main>
-<button id="go">Plan my event</button>
+<button id="go" type="button">Plan my event</button>
 
-<script>
-const EP="/.netlify/functions/agent", MAX=2, THRESH=70, SECS=["schedule","budget","checklist"];
-const $=id=>document.getElementById(id);
-const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
-const fmt=n=>Math.round(n).toLocaleString("en-IN"), rs=n=>"₹"+fmt(n);
-const iso=d=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4+d*864e5).toISOString().slice(0,10);
-const today=iso(0);
-const et=$("et"),eo=$("eo"),dt=$("dt"),bd=$("bd"),gs=$("gs"),demo=$("demo"),go=$("go"),outBox=$("out"),hint=$("hint"),ring=$("ring"),snd=$("snd"),L=$("loader"),live=$("live");
-let busy=false, hasRun=false, soundOn=true, actx=null, cur=null, plan=null;
-const saved={}, gates={};
-const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
-dt.min=today;
-
-/* examples */
-[["Birthday party",40,60000,21],["Wedding",300,1500000,75]].forEach(([t,g,b,d])=>{
-  const x=el("button","idea jelly",t+" · "+g+" guests · "+rs(b));
-  x.onclick=()=>{et.value=t;gs.value=g;bd.value=b;dt.value=iso(d);sync();location.hash="#app";};
-  $("ideas").appendChild(x);
-});
-
-/* loader */
-const ready=()=>document.body.classList.add("ready");
-let seen=false; try{seen=sessionStorage.getItem("seen")}catch(e){}
-if(seen||calm){L.remove();ready();}
-else{
-  const t=Date.now();
-  addEventListener("load",()=>setTimeout(()=>{L.classList.add("done");ready();setTimeout(()=>L.remove(),500);},Math.max(0,1500-(Date.now()-t))));
-  try{sessionStorage.setItem("seen","1")}catch(e){}
-}
-
-/* sounds */
-function tone(f,d=.08,v=.05){
-  if(!soundOn) return;
-  try{
-    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
-    if(actx.state==="suspended") actx.resume();
-    const o=actx.createOscillator(), g=actx.createGain();
-    o.frequency.value=f; g.gain.value=v;
-    g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+d);
-    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime+d);
-  }catch(e){}
-}
-snd.onclick=()=>{soundOn=!soundOn;snd.textContent=soundOn?"Sound on":"Sound off";snd.setAttribute("aria-pressed",soundOn);};
-
-/* jelly scroll */
-let lastY=scrollY, spd=0, pos=0, vel=0, looping=false;
-function jelly(){
-  const y=scrollY; spd+=((y-lastY)-spd)*.2; lastY=y;
-  const target=Math.max(-10,Math.min(10,spd*.4));
-  vel+=(target-pos)*.15; vel*=.78; pos+=vel;
-  const tf="skewY("+pos.toFixed(2)+"deg) scaleY("+(1+Math.abs(pos)/120).toFixed(3)+")";
-  document.querySelectorAll(".jelly").forEach(e=>e.style.transform=tf);
-  if(Math.abs(pos)>.01||Math.abs(vel)>.01||Math.abs(spd)>.05) requestAnimationFrame(jelly);
-  else{looping=false;document.querySelectorAll(".jelly").forEach(e=>e.style.transform="");}
-}
-if(!calm) addEventListener("scroll",()=>{if(!looping){looping=true;requestAnimationFrame(jelly);}},{passive:true});
-
-/* views */
-function show(){
-  const v=location.hash==="#app"?"app":"home";
-  if(cur) saved[cur]=scrollY;
-  $("home").hidden=v!=="home"; $("app").hidden=v!=="app";
-  ["home","app"].forEach(n=>{const a=$("n-"+n); n===v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current");});
-  document.title=v==="app"?"Plan – Triad":"Triad – AI event planner";
-  cur=v; sync(); scrollTo(0,saved[v]||0); $(v).focus({preventScroll:true});
-}
-addEventListener("hashchange",show);
-
-/* form */
-$("f").addEventListener("submit",e=>e.preventDefault());
-function vals(){return {type:et.value==="Other"?eo.value.trim():et.value,d:dt.value,b:+bd.value,g:+gs.value};}
-function problems(){
-  const {type,d,b,g}=vals(), P={};
-  if(!type) P.eo="Describe your event type, for example: Naming ceremony.";
-  if(!d) P.dt="Pick the event date."; else if(d<today) P.dt="That date is in the past. Pick today or a later date.";
-  if(!bd.value) P.bd="Enter your total budget in ₹."; else if(!(b>=1000&&b<=1e7)) P.bd="Budget must be between ₹1,000 and ₹1,00,00,000.";
-  if(!gs.value) P.gs="Enter the number of guests."; else if(!Number.isInteger(g)||g<1||g>1e4) P.gs="Guests must be a whole number from 1 to 10,000.";
-  if(!P.bd&&!P.gs&&b/g<150) P.bd=rs(b/g)+" per guest is too low for even a basic meal. Raise the budget or reduce guests.";
-  return P;
-}
-function sync(){
-  eo.parentNode.hidden=et.value!=="Other"; 
-  if(cur!=="app"){go.disabled=false;go.textContent="Plan my event";return;}
-  const P=problems();
-  [["dt",dt],["bd",bd],["gs",gs],["eo",eo]].forEach(([k,i])=>{$("e-"+k).textContent=(i.value&&P[k])||"";i.setAttribute("aria-invalid",!!(i.value&&P[k]));});
-  const first=Object.values(P)[0], {b,g}=vals();
-  go.disabled=!!first||busy;
-  go.textContent=busy?"Planning…":"Plan my event";
-  hint.textContent=busy?"Agents are working. Follow progress in the pipeline below.":
-    first?"Plan my event is off: "+first:
-    (b/g<400?"Tight budget: "+rs(b/g)+" per guest. The agents will plan a lean event.":hasRun?"Tip: pull down at the top of the page to re-run the plan.":"");
-}
-[et,eo,dt,bd,gs].forEach(i=>i.addEventListener("input",sync));
-
-/* agent cards */
-const NAME={mastermind:"Mastermind",workhorse:"Workhorse",advocate:"Devil's Advocate"};
-const ST={waiting:"Waiting",working:"Working",done:"Done",back:"Sent back",failed:"Failed"};
-function setA(k,s,round){
-  const c=$("a-"+k); c.dataset.s=s; c.querySelector(".st").textContent=ST[s];
-  if(round) c.querySelector(".rd").textContent="Round "+round;
-  c.querySelector(".bar").hidden=s!=="working";
-  if(s!=="failed"){c.querySelector(".em").hidden=true;c.querySelector(".retry").hidden=true;}
-  live.textContent=NAME[k]+": "+ST[s]+(round?", round "+round:"");
-}
-function issues(k,round,list,title){
-  const u=$("a-"+k).querySelector(".iss");
-  u.appendChild(el("li","h",title||("Round "+round)));
-  list.forEach(i=>u.appendChild(el("li","",(i.src?"[auto-check] ":"")+i.section+": "+i.problem+(i.fix?" → Fix: "+i.fix:""))));
-}
-function gate(k,msg){
-  const c=$("a-"+k);
-  if(!gates[k]){
-    gates[k]=new Promise(res=>{
-      const b=c.querySelector(".retry"); b.hidden=false;
-      b.onclick=()=>{gates[k]=null;b.hidden=true;res();};
-    });
-  }
-  setA(k,"failed"); const m=c.querySelector(".em"); m.hidden=false; m.textContent=msg+" Press Retry.";
-  return gates[k];
-}
-function log(from,to,msg){
-  const li=el("li"); const t=new Date().toLocaleTimeString("en-GB");
-  li.append(el("span","l-"+from,"["+t+"] "+(NAME[from]||from)+" → "+(NAME[to]||to)+": "),document.createTextNode(msg));
-  $("log").appendChild(li); $("lc").textContent=$("log").children.length;
-}
-
-/* validators: every model reply is checked before use */
-const vMM=d=>{const a=d&&d.assignments; if(!a||!a.schedule||!a.budget||!a.checklist) throw new Error("Mastermind returned an incomplete plan."); return d;};
-const vWork={
-  schedule:d=>{const a=d&&(Array.isArray(d.schedule)?d.schedule:null); if(!a||!a.length) throw new Error("Schedule was empty.");
-    return a.map(x=>{const m=/(\d{1,2}):(\d{2})/.exec(String(x.time||""));return {time:m?m[1].padStart(2,"0")+":"+m[2]:String(x.time||""),title:String(x.title||x.activity||""),duration_min:+x.duration_min||0,owner:String(x.owner||"")};});},
-  budget:d=>{const b=d&&(d.budget&&!Array.isArray(d.budget)?d.budget:d); const it=b&&b.items; if(!Array.isArray(it)||!it.length) throw new Error("Budget had no items.");
-    return {total:+b.total||0,contingency:+b.contingency||0,items:it.map(i=>({category:String(i.category||""),amount:+i.amount||0,percent:+i.percent||0,note:String(i.note||"")}))};},
-  checklist:d=>{const a=d&&Array.isArray(d.checklist)?d.checklist:null; if(!a||!a.length) throw new Error("Checklist was empty.");
-    return a.map(x=>({task:String(x.task||""),days_before:Math.round(+x.days_before)||0,priority:["High","Medium","Low"].includes(x.priority)?x.priority:"Medium"}));}
-};
-const vAdv=d=>{if(!d||typeof d.approved!=="boolean") throw new Error("Auditor reply was malformed.");
-  return {approved:d.approved,issues:(Array.isArray(d.issues)?d.issues:[]).filter(i=>i&&SECS.includes(i.section)).map(i=>({section:i.section,problem:String(i.problem||"").slice(0,300),fix:String(i.fix||"").slice(0,300)}))};};
-
-/* one call, retried once; then ask() shows a retry button */
-async function call(agent,input,check){
-  let err;
-  for(let i=0;i<2;i++){
-    try{
-      const r=await fetch(EP,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({agent,input,demo:demo.checked}),signal:AbortSignal.timeout(35000)});
-      const d=await r.json().catch(()=>null);
-      if(!r.ok) throw new Error((d&&d.error)||"Server error "+r.status+".");
-      return check(d&&d.data);
-    }catch(e){
-      err=e.name==="TimeoutError"?new Error("The request took too long."):e;
-      log("system",agent,"Call failed: "+err.message+(i?"":" Retrying once."));
-    }
-  }
-  throw err;
-}
-async function ask(k,agent,input,check){
-  for(;;){
-    try{return await call(agent,input,check);}
-    catch(e){await gate(k,e.message); setA(k,"working");}
-  }
-}
-
-/* code checks run before the Devil's Advocate */
-const mins=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(t);return m?+m[1]*60+ +m[2]:NaN;};
-const hm=m=>String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
-function check(p,inp){
-  const F=[], add=(section,problem,fix)=>F.push({section,problem,fix,src:"code"});
-  const b=p.budget, sum=b.items.reduce((a,i)=>a+i.amount,0), ps=b.items.reduce((a,i)=>a+i.percent,0);
-  if(Math.abs(sum-b.total)>1) add("budget","Items sum to "+rs(sum)+" but total is "+rs(b.total),"Adjust items so they sum exactly to "+rs(inp.budgetINR));
-  if(Math.abs(b.total-inp.budgetINR)>1) add("budget","Total "+rs(b.total)+" differs from budget "+rs(inp.budgetINR),"Set total to exactly "+rs(inp.budgetINR));
-  if(Math.abs(ps-100)>1) add("budget","Percentages sum to "+ps.toFixed(1)+", not 100","Recalculate each percent from its amount");
-  if(b.contingency<inp.budgetINR*.1-1) add("budget","Contingency "+rs(b.contingency)+" is under 10%","Reserve at least "+rs(inp.budgetINR*.1));
-  if(b.items.some(i=>!i.category||i.amount<=0)) add("budget","A budget line is empty or zero","Give every line a category and amount");
-  let prev=-1;
-  p.schedule.forEach((s,i)=>{
-    const st=mins(s.time);
-    if(isNaN(st)) add("schedule","Row "+(i+1)+" has invalid time \""+s.time+"\"","Use 24h HH:MM");
-    else{ if(st<prev) add("schedule","\""+s.title+"\" at "+s.time+" starts before the previous item ends","Fix ordering and overlaps"); prev=st+s.duration_min; }
-    if(!s.title||!(s.duration_min>0)) add("schedule","Row "+(i+1)+" is missing a title or duration","Fill every field");
-  });
-  p.checklist.forEach(c=>{
-    if(!c.task) add("checklist","A checklist task is empty","Remove or fill it");
-    if(c.days_before>inp.daysUntilEvent) add("checklist","\""+c.task+"\" is due "+c.days_before+" days before but the event is in "+inp.daysUntilEvent,"Use at most "+inp.daysUntilEvent+" days before");
-  });
-  return F.slice(0,8);
-}
-
-/* orchestration */
-function resetUI(){
-  ["mastermind","workhorse","advocate"].forEach(k=>{const c=$("a-"+k);setA(k,"waiting");c.querySelector(".rd").textContent="";c.querySelector(".iss").replaceChildren();});
-  $("log").replaceChildren(); $("lc").textContent="0";
-  $("res").hidden=true; $("empty").hidden=false; $("empty").textContent="Planning in progress. Your plan will appear here."; plan=null;
-}
-async function run(){
-  if(busy||Object.keys(problems()).length) return;
-  busy=true; sync(); ring.classList.add("spin"); resetUI();
-  $("pipe").scrollIntoView({behavior:calm?"auto":"smooth",block:"start"});
-  const {type,d,b,g}=vals();
-  const inp={eventType:type,date:d,budgetINR:b,guests:g,daysUntilEvent:Math.round((Date.parse(d)-Date.parse(today))/864e5),budgetPerGuestINR:Math.round(b/g)};
-  if(b/g<400) inp.tightBudget=true;
-  try{
-    setA("mastermind","working",1); log("system","mastermind",type+", "+d+", "+rs(b)+", "+g+" guests");
-    const mm=await ask("mastermind","mastermind",inp,vMM);
-    setA("mastermind","done"); tone(660,.2,.06);
-    log("mastermind","workhorse",SECS.map(s=>s+": "+(mm.assignments[s]&&mm.assignments[s].goal||"")).join(" | "));
-
-    setA("workhorse","working",1);
-    const first=[]; for(const s of SECS) first.push(await ask("workhorse","workhorse",{event:inp,section:s,assignment:mm.assignments[s]},vWork[s]));
-    const p={}; SECS.forEach((s,i)=>p[s]=first[i]);
-    if(demo.checked&&p.budget.items[0]){
-      const bump=Math.max(100,Math.round(p.budget.total*.08/100)*100);
-      p.budget.items[0].amount+=bump;
-      log("system","workhorse","Demo mode: first budget pass was given a deliberate arithmetic error (+"+rs(bump)+").");
-    }
-    setA("workhorse","done"); tone(520,.2,.06);
-
-    let remaining=[];
-    for(let r=1;;r++){
-      const sum=p.budget.items.reduce((a,i)=>a+i.amount,0);
-      log("workhorse","advocate","Draft "+r+": "+p.schedule.length+" schedule rows, "+p.budget.items.length+" budget lines (sum "+rs(sum)+" vs total "+rs(p.budget.total)+"), "+p.checklist.length+" tasks");
-      setA("advocate","working",r);
-      const findings=check(p,inp);
-      log("system","advocate",findings.length+" automated finding(s)");
-const adv=await ask("advocate","advocate",{event:inp,outputs:p,codeFindings:findings},vAdv);
-      const list=[...findings,...adv.issues.filter(i=>!findings.some(f=>f.section===i.section&&f.problem===i.problem))];
-      if(!list.length&&adv.approved){issues("advocate",r,[],"Round "+r+": approved ✓");setA("advocate","done");tone(440,.25,.06);log("advocate","user","Approved in round "+r);break;}
-      if(!list.length) list.push({section:"budget",problem:"Auditor flagged a general quality concern.",fix:"Review all numbers and constraints carefully."});
-      issues("advocate",r,list);
-      if(r>MAX){remaining=list;setA("advocate","done");tone(440,.25,.06);log("advocate","user","Round limit reached. Showing best version with "+list.length+" open note(s).");break;}
-      const secs=[...new Set(list.map(i=>i.section))];
-      setA("advocate","back",r); tone(260,.25,.06);
-      log("advocate","workhorse","Rejected. Sent back: "+secs.join(", ")+" — "+list.map(i=>i.problem).join("; "));
-      issues("workhorse",r+1,[],"Round "+(r+1)+": fixing "+secs.join(", "));
-      setA("workhorse","working",r+1);
-      const fixed=[]; for(const s of secs) fixed.push(await ask("workhorse","workhorse",{event:inp,section:s,assignment:mm.assignments[s],previous:p[s],fixes:list.filter(i=>i.section===s)},vWork[s]));
-      secs.forEach((s,i)=>p[s]=fixed[i]);
-      setA("workhorse","done"); tone(520,.2,.06);
-    }
-    plan={inp,p,remaining}; render(); hasRun=true; tone(784,.3,.06);
-    live.textContent="Plan ready."+(remaining.length?" Some notes remain.":"");
-  }catch(e){ live.textContent="Something went wrong: "+e.message; }
-  busy=false; ring.classList.remove("spin"); sync();
-}
-go.addEventListener("click",()=>{ if(cur==="home"){tone(440,.1);location.hash="#app";} else run(); });
-
-/* results */
-function tab(n){SECS.forEach(s=>{$("t-"+s).setAttribute("aria-selected",s===n);$("p-"+s).hidden=s!==n;});}
-SECS.forEach(s=>$("t-"+s).onclick=()=>tab(s));
-function render(){
-  const {p,remaining}=plan;
-  $("empty").hidden=true; $("res").hidden=false;
-  const n=$("notes"); n.hidden=!remaining.length; n.replaceChildren();
-  if(remaining.length){n.appendChild(el("strong","","Open notes from Devil's Advocate"));const u=el("ul");remaining.forEach(i=>u.appendChild(el("li","",i.section+": "+i.problem)));n.appendChild(u);}
-  const tl=el("ol","tl");
-  p.schedule.forEach(s=>{const li=el("li"),t=el("time","",s.time+(mins(s.time)>=0?" – "+hm(mins(s.time)+s.duration_min):""));li.append(t,el("span","",s.title),el("small","",s.owner?" · "+s.owner+" · "+s.duration_min+" min":""));tl.appendChild(li);});
-  $("p-schedule").replaceChildren(tl);
-  const B=p.budget, bar=el("div","sb"); bar.setAttribute("role","img"); bar.setAttribute("aria-label","Budget split: "+B.items.map(i=>i.category+" "+i.percent+"%").join(", "));
-  const tb=el("table"); tb.innerHTML="<thead><tr><th>Category</th><th>₹</th><th>%</th><th>Note</th></tr></thead>"; const tbd=el("tbody");
-  B.items.forEach((i,k)=>{
-    const c="hsl("+((k*47+200)%360)+" 70% 60%)", s=el("i"); s.style.cssText="width:"+Math.max(i.percent,.5)+"%;background:"+c; s.title=i.category; bar.appendChild(s);
-    const tr=el("tr"),a=el("td"),sw=el("span","sw"); sw.style.background=c; a.append(sw,document.createTextNode(i.category));
-    tr.append(a,el("td","",rs(i.amount)),el("td","",String(i.percent)),el("td","mut",i.note)); tbd.appendChild(tr);
-  });
-  tb.appendChild(tbd); const tw=el("div","tw"); tw.appendChild(tb);
-  $("p-budget").replaceChildren(bar,tw,el("p","mut","Total "+rs(B.total)+" · Contingency "+rs(B.contingency)));
-  const box=el("div");
-  [...p.checklist].sort((a,b)=>b.days_before-a.days_before).forEach(c=>{
-    const lb=el("label","ck"),cb=el("input"); cb.type="checkbox";
-    lb.append(cb,el("span","",c.task+" — "+(c.days_before?c.days_before+" days before":"event day")+" ("+c.priority+")")); box.appendChild(lb);
-  });
-  $("p-checklist").replaceChildren(box);
-}
-$("copy").onclick=async()=>{
-  if(!plan) return; const {p,inp}=plan;
-  const t=["EVENT: "+inp.eventType+", "+inp.date+", "+rs(inp.budgetINR)+", "+inp.guests+" guests","","SCHEDULE",
-    ...p.schedule.map(s=>s.time+" ("+s.duration_min+" min) "+s.title+" — "+s.owner),"","BUDGET (total "+rs(p.budget.total)+")",
-    ...p.budget.items.map(i=>i.category+": "+rs(i.amount)+" ("+i.percent+"%) "+i.note),"","CHECKLIST",
-    ...p.checklist.map(c=>"[ ] "+c.task+" — "+c.days_before+" days before ("+c.priority+")")].join("\n");
-  try{await navigator.clipboard.writeText(t);live.textContent="Plan copied.";$("copy").textContent="Copied ✓";setTimeout(()=>$("copy").textContent="Copy plan",2000);}
-  catch(e){live.textContent="Copy failed. Select the text manually.";}
-};
-
-/* pull to refresh */
-let y0=null, rdy=false, last=0;
-addEventListener("touchstart",e=>{ if(cur==="app"&&scrollY===0&&hasRun&&!busy){y0=e.touches[0].clientY;outBox.style.transition="none";} },{passive:true});
-addEventListener("touchmove",e=>{
-  if(y0===null) return;
-  const d=Math.max(0,(e.touches[0].clientY-y0)*.5);
-  outBox.style.transform="scaleY("+(1+d/300)+")";
-  ring.style.opacity=Math.min(1,d/THRESH); ring.style.transform="rotate("+d*4+"deg)";
-  const s=Math.floor(d/12);
-  if(s!==last){last=s;if(s>0) tone(300+s*40,.04,.03);}
-  if(d>=THRESH&&!rdy){rdy=true;tone(700,.12,.06);}
-  if(d<THRESH) rdy=false;
-},{passive:true});
-addEventListener("touchend",()=>{
-  if(y0===null) return;
-  y0=null; outBox.style.transition=""; outBox.style.transform=""; ring.style.opacity=""; ring.style.transform="";
-  const fire=rdy; rdy=false; last=0;
-  if(fire) run();
-});
-
-show();
-</script>
-<script>
-/* liquid glass: highlight follows the pointer */
-(function(){
-  const SEL="header,.card,input,select,#snd,.idea,#go";
-  function move(e){
-    const el=e.target.closest&&e.target.closest(SEL); if(!el) return;
-    const r=el.getBoundingClientRect(); if(!r.width||!r.height) return;
-    el.style.setProperty("--mx",((e.clientX-r.left)/r.width*100)+"%");
-    el.style.setProperty("--my",((e.clientY-r.top)/r.height*100)+"%");
-  }
-  addEventListener("pointermove",move,{passive:true});
-  addEventListener("pointerdown",move,{passive:true});
-})();
-</script>
+<script type="module" src="app.js"></script>
 </body>
 </html>

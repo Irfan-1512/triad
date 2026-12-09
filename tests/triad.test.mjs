@@ -3,10 +3,6 @@ import { describe, it, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import agentHandler from "../netlify/functions/agent.mjs";
 
-/* -------------------------------------------------------------------------- */
-/*  Deterministic Validation & Plan Audit Helpers                             */
-/* -------------------------------------------------------------------------- */
-
 function validateInputs({ date, guests, budget, eventType }, now = new Date()) {
   const errors = {};
   const todayStr = now.toISOString().slice(0, 10);
@@ -39,7 +35,7 @@ function checkBudget(items, maxBudget) {
       ? "Negative line item detected"
       : !withinCap
         ? `Total ₹${sum} exceeds budget ₹${maxBudget}`
-        : null,
+        : null
   };
 }
 
@@ -75,30 +71,25 @@ function checkChecklist(tasks) {
   return { ok: valid, reason: valid ? null : "Checklist contains blank items" };
 }
 
-/* -------------------------------------------------------------------------- */
-/*  Helper to invoke Netlify Functions v2 (Request -> Response)               */
-/* -------------------------------------------------------------------------- */
-
 const sampleInput = {
   eventType: "College Hackathon",
   date: "2026-12-20",
-  city: "Hyderabad",
   guests: 100,
-  budget: 100000,
-  notes: "Indoor auditorium with lunch",
+  budgetINR: 100000
 };
 
+let reqSeq = 0;
 function makeRequest(payload, method = "POST") {
-  return new Request("http://localhost:8888/api/agent", {
+  reqSeq += 1;
+  return new Request("http://localhost:8888/.netlify/functions/agent", {
     method,
-    headers: { "Content-Type": "application/json" },
-    body: method === "POST" ? JSON.stringify(payload) : undefined,
+    headers: {
+      "Content-Type": "application/json",
+      "x-forwarded-for": `10.0.0.${reqSeq}`
+    },
+    body: method === "POST" ? JSON.stringify(payload) : undefined
   });
 }
-
-/* -------------------------------------------------------------------------- */
-/*  1. Input & Audit Check Tests                                              */
-/* -------------------------------------------------------------------------- */
 
 describe("Input validation boundaries", () => {
   const fixedToday = new Date("2026-12-09T10:00:00Z");
@@ -149,14 +140,14 @@ describe("Budget, Schedule & Checklist verifiers", () => {
     assert.equal(
       checkSchedule([
         { start: "10:00", end: "11:30", title: "Arrival" },
-        { start: "11:00", end: "12:00", title: "Overlap" },
+        { start: "11:00", end: "12:00", title: "Overlap" }
       ]).ok,
       false
     );
     assert.equal(
       checkSchedule([
         { start: "10:00", end: "11:00", title: "Arrival" },
-        { start: "11:00", end: "12:30", title: "Main Event" },
+        { start: "11:00", end: "12:30", title: "Main Event" }
       ]).ok,
       true
     );
@@ -168,10 +159,6 @@ describe("Budget, Schedule & Checklist verifiers", () => {
     assert.equal(checkChecklist([{ text: "Confirm caterer advance" }]).ok, true);
   });
 });
-
-/* -------------------------------------------------------------------------- */
-/*  2. Netlify Function (agent.mjs) Tests with Mocked Fetch                   */
-/* -------------------------------------------------------------------------- */
 
 describe("agent.mjs Netlify v2 function", () => {
   const originalFetch = globalThis.fetch;
@@ -192,12 +179,43 @@ describe("agent.mjs Netlify v2 function", () => {
     assert.equal(res.status, 400);
   });
 
+  it("enforces server-side budget and guest bounds for mastermind", async () => {
+    const badBudget = await agentHandler(
+      makeRequest({ agent: "mastermind", input: { ...sampleInput, budgetINR: 500 } })
+    );
+    assert.equal(badBudget.status, 400);
+
+    const badGuests = await agentHandler(
+      makeRequest({ agent: "mastermind", input: { ...sampleInput, guests: 50000 } })
+    );
+    assert.equal(badGuests.status, 400);
+  });
+
+  it("sets per-agent max_tokens (600 for mastermind/advocate, 1200 for workhorse)", async () => {
+    const captured = [];
+    globalThis.fetch = async (url, opts) => {
+      if (String(url).includes("/models")) {
+        return new Response(JSON.stringify({ data: [{ id: "openai/gpt-oss-20b" }] }), { status: 200 });
+      }
+      captured.push(JSON.parse(opts.body).max_tokens);
+      return new Response(
+        JSON.stringify({ choices: [{ message: { content: JSON.stringify({ ok: true }) } }] }),
+        { status: 200 }
+      );
+    };
+
+    await agentHandler(makeRequest({ agent: "mastermind", input: sampleInput }));
+    await agentHandler(makeRequest({ agent: "workhorse", input: sampleInput }));
+    await agentHandler(makeRequest({ agent: "advocate", input: sampleInput }));
+    assert.deepEqual(captured, [600, 1200, 600]);
+  });
+
   it("returns 500 when GROQ_API_KEY is missing", async () => {
     delete process.env.GROQ_API_KEY;
     const res = await agentHandler(makeRequest({ agent: "mastermind", input: sampleInput }));
     assert.equal(res.status, 500);
     const body = await res.json();
-    assert.match(body.error || body.message || "", /key|GROQ_API_KEY/i);
+    assert.match(body.error || "", /GROQ_API_KEY/i);
   });
 
   it("recovers valid JSON wrapped in markdown fences and extra text", async () => {
@@ -210,10 +228,10 @@ describe("agent.mjs Netlify v2 function", () => {
           choices: [
             {
               message: {
-                content: 'Here is your plan:\n```json\n{"tasks":["Venue","Catering"],"notes":"Ready"}\n```\nHope this helps!',
-              },
-            },
-          ],
+                content: 'Here is your plan:\n```json\n{"tasks":["Venue","Catering"],"notes":"Ready"}\n```\nHope this helps!'
+              }
+            }
+          ]
         }),
         { status: 200 }
       );
@@ -222,8 +240,7 @@ describe("agent.mjs Netlify v2 function", () => {
     const res = await agentHandler(makeRequest({ agent: "mastermind", input: sampleInput }));
     assert.equal(res.status, 200);
     const parsed = await res.json();
-    const data = parsed.data || parsed;
-    assert.deepEqual(data.tasks, ["Venue", "Catering"]);
+    assert.deepEqual(parsed.data.tasks, ["Venue", "Catering"]);
   });
 
   it("falls back to secondary model on HTTP 502 and succeeds", async () => {
@@ -241,14 +258,14 @@ describe("agent.mjs Netlify v2 function", () => {
       }
       return new Response(
         JSON.stringify({
-          choices: [{ message: { content: JSON.stringify({ approved: true, issues: [] }) } }],
+          choices: [{ message: { content: JSON.stringify({ approved: true, issues: [] }) } }]
         }),
         { status: 200 }
       );
     };
 
     const res = await agentHandler(
-      makeRequest({ agent: "advocate", input: sampleInput, plan: { schedule: [], budget: [], checklist: [] } })
+      makeRequest({ agent: "advocate", input: sampleInput })
     );
     assert.equal(res.status, 200);
     assert.ok(chatCalls >= 2, "Expected fallback call after 502");
@@ -261,7 +278,7 @@ describe("agent.mjs Netlify v2 function", () => {
       }
       return new Response(
         JSON.stringify({
-          choices: [{ message: { content: "Sorry, I cannot output JSON right now without braces." } }],
+          choices: [{ message: { content: "Sorry, I cannot output JSON right now without braces." } }]
         }),
         { status: 200 }
       );
