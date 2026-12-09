@@ -237,7 +237,7 @@ header,.card,input:not([type=checkbox]),select,#snd,.idea{
 
 <script type="module">
 import {SECS,rs,mins,hm,vMM,vWork,vAdv,check} from "./checks.mjs";
-const EP="/.netlify/functions/agent", MAX=2, THRESH=70;
+const EPS=["/.netlify/functions/agent","/api/agent"], MAX=2, THRESH=70;
 const $=id=>document.getElementById(id);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
 const iso=d=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4+d*864e5).toISOString().slice(0,10);
@@ -363,19 +363,55 @@ function log(from,to,msg){
 }
 
 /* one call, retried once; then ask() shows a retry button */
+async function post(body){
+  let r;
+
+  for(const u of EPS){
+    r=await fetch(u,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body,
+      signal:AbortSignal.timeout(35000)
+    });
+
+    if(r.status!==404&&r.status!==405) break;
+  }
+
+  return r;
+}
+
 async function call(agent,input,validate){
   let err;
+
   for(let i=0;i<2;i++){
     try{
-      const r=await fetch(EP,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({agent,input,demo:demo.checked}),signal:AbortSignal.timeout(35000)});
+      const r=await post(JSON.stringify({
+        agent,
+        input,
+        demo:demo.checked
+      }));
+
       const d=await r.json().catch(()=>null);
-      if(!r.ok) throw new Error((d&&d.error)||"Server error "+r.status+".");
+
+      if(!r.ok){
+        throw new Error((d&&d.error)||"Server error "+r.status+".");
+      }
+
       return validate(d&&d.data);
+
     }catch(e){
-      err=e.name==="TimeoutError"?new Error("The request took too long."):e instanceof TypeError?new Error("Cannot reach the server. Check your internet connection."):e;
-      log("system",agent,"Call failed: "+err.message+(i?"":" Retrying once."));
+
+      err=e.name==="TimeoutError"
+        ?new Error("The request took too long.")
+        :e instanceof TypeError
+        ?new Error("Cannot reach the server. Check your internet connection.")
+        :e;
+
+      log("system",agent,
+        "Call failed: "+err.message+(i?"":" Retrying once."));
     }
   }
+
   throw err;
 }
 async function ask(k,agent,input,validate){
